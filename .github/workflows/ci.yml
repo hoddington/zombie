@@ -6,25 +6,56 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # Alex runs the scripts with macOS's own /bin/bash 3.2, not a newer
+      # Homebrew bash, so the macOS job puts /bin/bash first in PATH.
+      - name: Use macOS system bash 3.2
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -sf /bin/bash "$RUNNER_TEMP/bin/bash"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Check bash version
+        run: |
+          bash --version | head -1
+          if [ "$RUNNER_OS" = "macOS" ]; then bash --version | head -1 | grep -q "version 3.2"; fi
       - name: Install Godot
         run: |
           VERSION="$(cut -d. -f1-2 GODOT_VERSION)"
-          curl -sSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
-          echo "GODOT=$HOME/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            curl -sSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_macos.universal.zip"
+            unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
+            echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          else
+            curl -sSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip"
+            unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
+            echo "GODOT=$HOME/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          fi
       # Runs first, on the untouched checkout: starts the game the way a
       # player does after a fresh clone, so a missing class cache fails CI.
-      - name: Fresh-clone start
+      - name: Fresh-clone start (scripts/run.sh)
         run: |
           test ! -d .godot
           GODOT_RUN_FLAGS="--headless --quit-after 300" scripts/run.sh 42 2>&1 | tee "$RUNNER_TEMP/run.log"
-          if grep -qE "SCRIPT ERROR|Parse Error|^ERROR:" "$RUNNER_TEMP/run.log"; then exit 1; fi
+          if grep -qE "SCRIPT ERROR|Parse Error|unbound variable|^ERROR:" "$RUNNER_TEMP/run.log"; then exit 1; fi
           grep -q "World: seed 42" "$RUNNER_TEMP/run.log"
-      - name: Unit tests
+      - name: Start without a seed (scripts/run.sh)
+        run: |
+          GODOT_RUN_FLAGS="--headless --quit-after 60" scripts/run.sh 2>&1 | tee "$RUNNER_TEMP/run2.log"
+          grep -q "World: seed" "$RUNNER_TEMP/run2.log"
+      - name: Overview export (scripts/overview.sh)
+        run: |
+          scripts/overview.sh 42 "$RUNNER_TEMP/overview.png"
+          test -s "$RUNNER_TEMP/overview.png"
+      - name: Unit tests (scripts/test.sh)
         run: scripts/test.sh
-      - name: Smoke run
+      - name: Smoke run (scripts/smoke.sh)
         run: scripts/smoke.sh
