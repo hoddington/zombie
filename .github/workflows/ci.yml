@@ -30,12 +30,13 @@ jobs:
         run: |
           VERSION="$(cut -d. -f1-2 GODOT_VERSION)"
           BASE="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+          # Since 4.8 macOS builds are per architecture (arm64 on Apple Silicon).
           if [ "$RUNNER_OS" = "macOS" ]; then
-            curl -sSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_macos.universal.zip"
+            curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_macos.$(uname -m).zip"
             unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
             echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
           else
-            curl -sSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip"
+            curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$BASE/Godot_v${VERSION}-stable_linux.x86_64.zip"
             unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
             echo "GODOT=$HOME/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           fi

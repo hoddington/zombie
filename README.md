@@ -8,7 +8,7 @@ The design doc and source of truth is [CLAUDE.md](CLAUDE.md).
 ## Requirements
 
 - Godot **4.8 stable**, standard build (not .NET). The exact version is in [GODOT_VERSION](GODOT_VERSION).
-- On macOS, download it from https://godotengine.org/download/macos/ and move `Godot.app` to `/Applications`.
+- On macOS (Apple Silicon), download the **arm64** build from https://godotengine.org/download/macos/ and move `Godot.app` to `/Applications`.
   The scripts find it there. Anywhere else, set `GODOT=/path/to/Godot`.
 
 ## Play
