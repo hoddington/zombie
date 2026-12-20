@@ -71,7 +71,7 @@ v2, 2026-12-20 @Alex (v1: 2026-12-15)
 
 | Milestone | Build | Gate |
 | --- | --- | --- |
-| M0 Foundation | Godot project, git, tests, headless smoke run; player walks an endless chunked world; debug overview of 20×20 chunks from a seed | 5 minutes of walking without hitches; same seed gives the same world |
+| M0 Foundation | Godot project, git, tests, headless smoke run; player walks an endless chunked world with regions, water and roads; debug overview of 20×20 chunks from a seed | 5 minutes of walking without hitches; same seed gives the same world |
 | M1 Buildings | Templates placed on plots; enterable single-storey interiors; doors and containers that open and close (containers are empty until Looting); per-chunk change diffs kept in memory | Change something, walk away until the chunk unloads, return, and it is still changed |
 | M2 Threat | Zombies with sight and hearing; noise events from every action; melee combat; basic player health; at zero health the run ends and a new character starts in the same world | 10 tense minutes; 150 active zombies at 60 fps |
 | Later | Each "Later" feature in its own session, in an order Alex picks | Defined per feature when it starts |
@@ -156,7 +156,7 @@ The world is generated in chunks around the player from one seed; only the playe
 
 | Decision | Options | Suggested default | Why it matters | Your choice |
 | --- | --- | --- | --- | --- |
-| Engine | Godot 4 / Unity / Bevy / Phaser / MonoGame | Godot 4, latest stable, version pinned | Text-based scenes and scripts; free; strong 2D tilemaps and noise | Godot 4, latest stable at M0; record the exact version in the repo |
+| Engine | Godot 4 / Unity / Bevy / Phaser / MonoGame | Godot 4, latest stable, version pinned | Text-based scenes and scripts; free; strong 2D tilemaps and noise | Godot 4.8 stable (latest at M0), pinned in `GODOT_VERSION` |
 | Language | GDScript / C# | GDScript | Most examples and docs; no build step | GDScript |
 | Perspective | Top-down / isometric / 3D fixed camera | Top-down first; isometric later | Isometric adds draw-order and art problems | Top-down |
 | Tile size | 16 / 32 / 64 px | 32 px | Decides usable asset packs | 32 px |
@@ -168,7 +168,7 @@ The world is generated in chunks around the player from one seed; only the playe
 | Content data | Hard-coded / JSON / Godot resources | JSON for items, loot tables, templates | Balance without code changes | JSON |
 | Project structure | By type / by feature | By feature | Related files stay together | By feature (world/, buildings/, zombies/, player/) |
 | Testing | None / unit / unit + headless smoke run | gdUnit4 or GUT + headless smoke run | The only way Claude Code can check its own work | GUT unit tests + a headless smoke run |
-| Version control | git local / git + GitHub | git + private GitHub repo, Godot .gitignore | Undo button and backup | git + private GitHub repo, Godot .gitignore |
+| Version control | git local / git + GitHub | git + private GitHub repo, Godot .gitignore | Undo button and backup | git + public GitHub repo (hoddington/zombie), Godot .gitignore |
 | Performance target | fps at max zombie count | 60 fps on the M3 Pro | Measured, not assumed | 60 fps with 150 active zombies |
 
 ## Art, UI and audio
@@ -214,6 +214,9 @@ The world is generated in chunks around the player from one seed; only the playe
 
 | Date | Decision | Why | Replaces |
 | --- | --- | --- | --- |
+| 2026-12-20 | Roads (layer 2: arterial network and town/suburb streets) built in M0; plots follow in M1 | M1 plots attach to roads | Roads unassigned to a milestone |
+| 2026-12-20 | GitHub repo stays public | Alex's choice | Private repo |
+| 2026-12-20 | Engine pinned to Godot 4.8 stable; GUT 9.7.1 vendored in `addons/gut` | Latest stable at M0 | "Latest stable at M0" |
 | 2026-12-20 | All blank "Your choice" cells take the suggested default | Sensible starting point; any row can change later | Blank cells |
 | 2026-12-20 | Testing framework: GUT | The default named two options; one had to be picked. Simple, pure GDScript, runs headless | "gdUnit4 or GUT" |
 | 2026-12-20 | Levelling targets: max level 50, about 10 levels per hour, max at about 5 hours; one meaningful skill point per level; built as a Later feature | Fixes the pace before the system is designed | "Roughly 5 hours to max", no level count |
