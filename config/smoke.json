@@ -1,0 +1,11 @@
+{
+	"seed": 1234,
+	"speed_multiplier": 12.0,
+	"target_chunks_visited": 40,
+	"max_seconds": 240.0,
+	"stuck_seconds": 0.5,
+	"warmup_frames": 30,
+	"turn_every_chunks": 4,
+	"fail_frame_ms": 100.0,
+	"ghost": true
+}

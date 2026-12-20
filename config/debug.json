@@ -1,0 +1,10 @@
+{
+	"slow_frame_ms": 25.0,
+	"overview_size_chunks": 20,
+	"overview_tiles_per_pixel": 4,
+	"overview_player_color": "#ff3030",
+	"overview_grid_color": "#00000040",
+	"warmup_frames": 30,
+	"hud_font_size": 8,
+	"chunk_generation_budget_ms": 50.0
+}
