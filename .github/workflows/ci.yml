@@ -58,5 +58,10 @@ jobs:
           test -s "$RUNNER_TEMP/overview.png"
       - name: Unit tests (scripts/test.sh)
         run: scripts/test.sh
+      # The frame-time guard runs on Linux only: the macOS runner is a shared
+      # VM, so there it reports frame times without failing on them.
+      # Stalls, errors and leaks fail on both.
       - name: Smoke run (scripts/smoke.sh)
-        run: scripts/smoke.sh
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then export SMOKE_FRAME_GUARD=off; fi
+          scripts/smoke.sh

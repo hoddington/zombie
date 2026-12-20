@@ -19,6 +19,7 @@ var _last_pos := Vector2.ZERO
 var _still_time := 0.0
 var _turns_when_stuck := 0
 var _done := false
+var _last_usec := 0
 
 
 func setup(world: Node, smoke_cfg: Dictionary) -> void:
@@ -44,7 +45,10 @@ func _process(delta: float) -> void:
 	if _frames == int(_cfg["warmup_frames"]):
 		_stalls_at_warmup = _world.streamer.stalls
 	elif _frames > int(_cfg["warmup_frames"]):
-		_frame_ms.append(delta * 1000.0)
+		# Wall-clock time between frames: the engine's delta can be smoothed
+		# or capped in headless mode and would hide a slow frame.
+		_frame_ms.append((Time.get_ticks_usec() - _last_usec) / 1000.0)
+	_last_usec = Time.get_ticks_usec()
 	_track_chunks()
 	_steer(delta)
 	if _visited.size() >= int(_cfg["target_chunks_visited"]):
@@ -92,7 +96,10 @@ func _finish(failure: String = "") -> void:
 	var sorted := _frame_ms.duplicate()
 	sorted.sort()
 	var worst: float = sorted.back() if not sorted.is_empty() else 0.0
-	if worst > float(_cfg["fail_frame_ms"]):
+	# SMOKE_FRAME_GUARD=off reports frame times without failing on them. CI
+	# uses it on the shared macOS VM, whose timing says little about a real Mac.
+	var guard := OS.get_environment("SMOKE_FRAME_GUARD") != "off"
+	if guard and worst > float(_cfg["fail_frame_ms"]):
 		failures.append("worst frame %.1f ms > %.1f ms" % [worst, float(_cfg["fail_frame_ms"])])
 	print("Smoke: %d chunks visited in %.1f s, %d frames, %d views built, %d stuck turns" % [
 		_visited.size(), _elapsed, _frames, _world.streamer.views_built, _turns_when_stuck])
