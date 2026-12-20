@@ -18,7 +18,9 @@ scripts/run.sh          # new random world
 scripts/run.sh 42       # world from seed 42
 ```
 
-You can also open the project in the Godot editor and press F5.
+`run.sh` first imports the project (a few seconds), which builds Godot's script class cache.
+Without that step, a fresh clone fails with `Could not find type ...` errors.
+You can also open the project in the Godot editor and press F5, because the editor imports it too.
 
 | Key | Action |
 | --- | --- |
@@ -45,7 +47,7 @@ scripts/smoke.sh                # headless smoke run: walks 40 chunks, fails on 
 scripts/overview.sh 42 out.png  # writes the 20×20-chunk overview of seed 42 as a PNG
 ```
 
-GitHub Actions runs the tests and the smoke run on every push.
+GitHub Actions starts the game from a fresh clone and runs the tests and the smoke run on every push.
 
 ### Layout (by feature)
 

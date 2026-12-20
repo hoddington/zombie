@@ -5,5 +5,5 @@ cd "$(dirname "$0")/.."
 GODOT_BIN="$(scripts/godot_bin.sh)"
 SEED="${1:-1}"
 OUT="$(cd "$(dirname "${2:-overview_$SEED.png}")" && pwd)/$(basename "${2:-overview_$SEED.png}")"
-"$GODOT_BIN" --headless --path . --import >/dev/null 2>&1
+scripts/import.sh "$GODOT_BIN" || exit 1
 "$GODOT_BIN" --headless --path . -s res://debug/overview_cli.gd -- --seed="$SEED" --out="$OUT"

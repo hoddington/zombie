@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT_BIN="$(scripts/godot_bin.sh)" || exit 1
-"$GODOT_BIN" --headless --path . --import >/dev/null 2>&1
+scripts/import.sh "$GODOT_BIN" || exit 1
 LOG="$(mktemp)"
 "$GODOT_BIN" --headless --path . -s res://addons/gut/gut_cmdln.gd 2>&1 | tee "$LOG"
 STATUS=${PIPESTATUS[0]}

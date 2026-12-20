@@ -13,9 +13,17 @@ jobs:
       - name: Install Godot
         run: |
           VERSION="$(cut -d. -f1-2 GODOT_VERSION)"
-          curl -sSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
-          unzip -q godot.zip -d "$HOME/godot"
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$HOME/godot"
           echo "GODOT=$HOME/godot/Godot_v${VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      # Runs first, on the untouched checkout: starts the game the way a
+      # player does after a fresh clone, so a missing class cache fails CI.
+      - name: Fresh-clone start
+        run: |
+          test ! -d .godot
+          GODOT_RUN_FLAGS="--headless --quit-after 300" scripts/run.sh 42 2>&1 | tee "$RUNNER_TEMP/run.log"
+          if grep -qE "SCRIPT ERROR|Parse Error|^ERROR:" "$RUNNER_TEMP/run.log"; then exit 1; fi
+          grep -q "World: seed 42" "$RUNNER_TEMP/run.log"
       - name: Unit tests
         run: scripts/test.sh
       - name: Smoke run
