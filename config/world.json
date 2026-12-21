@@ -38,7 +38,7 @@
 		}
 	},
 	"forest": {
-		"tree_chance": 0.18
+		"tree_chance": 0.144
 	},
 	"spawn": {
 		"search_radius_cells": 12,
