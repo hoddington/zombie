@@ -21,7 +21,7 @@ func _ready() -> void:
 	var args := GameArgs.parse(OS.get_cmdline_user_args())
 	if args.has("smoke"):
 		args["seed"] = str(int(GameConfig.section("smoke")["seed"]))
-	start(GameArgs.seed_from(args))
+	start(GameArgs.seed_from(args), GameArgs.tile_from(args, "at"))
 	if args.has("smoke"):
 		var runner := SmokeRunner.new()
 		runner.setup(self, GameConfig.section("smoke"))
@@ -32,7 +32,8 @@ func _ready() -> void:
 		add_child(shot)
 
 
-func start(p_seed: int) -> void:
+## `start_tile` (from --at=x,y) overrides the suburb spawn, for checking a place.
+func start(p_seed: int, start_tile: Variant = null) -> void:
 	seed_value = p_seed
 	_world_cfg = GameConfig.section("world")
 	var render_cfg := GameConfig.section("render")
@@ -57,7 +58,7 @@ func start(p_seed: int) -> void:
 	player.name = "Player"
 	player.setup(GameConfig.section("player"))
 	player.rig = rig
-	var spawn := SpawnFinder.find_spawn_tile(generator, _world_cfg["spawn"])
+	var spawn: Vector2i = start_tile if start_tile != null else SpawnFinder.find_spawn_tile(generator, _world_cfg["spawn"])
 	var g := WorldCoords.tile_center(spawn)
 	player.position = Vector3(g.x, 0, g.y)
 	add_child(player)

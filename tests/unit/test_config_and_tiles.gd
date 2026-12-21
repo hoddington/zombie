@@ -28,3 +28,9 @@ func test_args_parse_seed() -> void:
 	assert_true(args.has("smoke"))
 	var random_seed := GameArgs.seed_from({})
 	assert_between(random_seed, 0, 0x7FFFFFFF)
+
+
+func test_args_parse_start_tile() -> void:
+	assert_eq(GameArgs.tile_from(GameArgs.parse(PackedStringArray(["--at=-40,170"])), "at"), Vector2i(-40, 170))
+	assert_null(GameArgs.tile_from({}, "at"))
+	assert_null(GameArgs.tile_from({"at": "x,1"}, "at"))

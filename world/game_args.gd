@@ -20,3 +20,13 @@ static func seed_from(args: Dictionary) -> int:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	return rng.randi() & 0x7FFFFFFF
+
+
+## Tile from an option like --at=-40,170, or null if absent or malformed.
+static func tile_from(args: Dictionary, key: String) -> Variant:
+	if not args.has(key):
+		return null
+	var parts := str(args[key]).split(",")
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return null
+	return Vector2i(int(parts[0]), int(parts[1]))
