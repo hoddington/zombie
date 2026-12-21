@@ -1,7 +1,9 @@
 class_name WorldCoords
 extends RefCounted
-## Conversions between world pixels, tiles and chunks. Floor division keeps
-## negative coordinates correct: tile -1 belongs to chunk -1, not chunk 0.
+## Conversions between world positions, tiles and chunks. One tile is one
+## world unit: tile (x, y) covers x..x+1 on the 3D X axis and y..y+1 on Z.
+## A "ground" position is a Vector2 of (X, Z). Floor division keeps negative
+## coordinates correct: tile -1 belongs to chunk -1, not chunk 0.
 
 
 static func floor_div(a: int, b: int) -> int:
@@ -20,16 +22,21 @@ static func chunk_origin_tile(chunk: Vector2i, chunk_size: int) -> Vector2i:
 	return chunk * chunk_size
 
 
-static func pixel_to_tile(pixel: Vector2, tile_size: int) -> Vector2i:
-	return Vector2i(floori(pixel.x / tile_size), floori(pixel.y / tile_size))
+static func ground_to_tile(ground: Vector2) -> Vector2i:
+	return Vector2i(floori(ground.x), floori(ground.y))
 
 
-static func tile_center_pixel(tile: Vector2i, tile_size: int) -> Vector2:
-	return (Vector2(tile) + Vector2(0.5, 0.5)) * tile_size
+static func tile_center(tile: Vector2i) -> Vector2:
+	return Vector2(tile) + Vector2(0.5, 0.5)
 
 
-static func pixel_to_chunk(pixel: Vector2, tile_size: int, chunk_size: int) -> Vector2i:
-	return tile_to_chunk(pixel_to_tile(pixel, tile_size), chunk_size)
+static func ground_to_chunk(ground: Vector2, chunk_size: int) -> Vector2i:
+	return tile_to_chunk(ground_to_tile(ground), chunk_size)
+
+
+## Ground position (X, Z) of a 3D point.
+static func ground_of(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
 
 
 ## Chebyshev distance: the ring a chunk sits in around a centre chunk.

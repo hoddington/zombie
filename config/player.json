@@ -1,7 +1,8 @@
 {
-	"walk_speed_px": 96.0,
-	"collision_radius_px": 10.0,
+	"walk_speed": 3.0,
+	"collision_radius": 0.31,
+	"height": 1.7,
 	"body_color": "#e8d8b0",
-	"aim_color": "#ffffff",
-	"aim_length_px": 18.0
+	"aim_color": "#5a4a30",
+	"aim_height": 1.0
 }

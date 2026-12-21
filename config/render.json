@@ -1,0 +1,59 @@
+{
+	"ground": {
+		"blend_radius_tiles": 2,
+		"noise_frequency": 0.045,
+		"noise_strength": 0.14,
+		"patch_frequency": 0.012,
+		"patch_strength": 0.22,
+		"patch_color": "#9a8f4a",
+		"hard_tint_amount": 0.5,
+		"water_depth": 0.3,
+		"bank_color": "#4a3b28"
+	},
+	"trees": {
+		"trunk_height": 1.6,
+		"trunk_radius": 0.16,
+		"collision_radius": 0.3,
+		"canopy_radius": 1.1,
+		"canopy_height_min": 2.6,
+		"canopy_height_max": 3.6,
+		"trunk_color": "#4b3621",
+		"canopy_color": "#2c4f22",
+		"jitter_tiles": 0.4
+	},
+	"scatter": {
+		"bush_chance": {
+			"lawn": 0.02,
+			"field": 0.03,
+			"forest_floor": 0.1
+		},
+		"grass_chance": {
+			"lawn": 0.1,
+			"field": 0.2,
+			"forest_floor": 0.06
+		},
+		"bush_radius": 0.45,
+		"bush_color": "#3d6a2c",
+		"grass_color": "#6f9a45"
+	},
+	"collision": {
+		"wall_bottom": -1.0,
+		"wall_top": 2.5
+	},
+	"occlusion": {
+		"radius": 2.2,
+		"min_distance_in_front": 0.5
+	},
+	"light": {
+		"pitch_deg": -50.0,
+		"yaw_deg": -30.0,
+		"energy": 1.25,
+		"color": "#fff1dc",
+		"ambient_color": "#9fb3c8",
+		"ambient_energy": 0.55,
+		"shadow_max_distance": 80.0,
+		"background_color": "#1a1c1f",
+		"ssao": true
+	},
+	"vignette_strength": 0.45
+}

@@ -1,8 +1,9 @@
 class_name ChunkStreamer
-extends Node2D
+extends Node3D
 ## Keeps the world around the player loaded (design doc: 3x3 active,
-## 5x5 generated ahead). Data is generated on a worker thread; views are
-## built a few rows per frame. If a chunk the camera can see has no view,
+## 5x5 generated ahead). Chunk builds (tiles, ground mesh, props) are made on
+## a worker thread; views are assembled a step per frame.
+## Positions are ground positions (X, Z) in tiles, see WorldCoords. If a chunk the camera can see has no view,
 ## it is built at once and counted as a stall: stalls are hitches.
 
 signal stalled(chunk: Vector2i)
@@ -11,48 +12,47 @@ var stalls := 0
 var views_built := 0
 var centre_chunk := Vector2i.ZERO
 
-var _gen: ChunkGenerator
+var _builder: ChunkBuilder
 var _worker: ChunkWorker
-var _tileset: TileSet
+var _mats: WorldMaterials
 var _chunk_size: int
-var _tile_size: int
 var _active_radius: int
 var _generate_radius: int
 var _view_unload_radius: int
 var _data_unload_radius: int
-var _rows_per_frame: int
-var _data: Dictionary = {}   # Vector2i -> PackedByteArray
+var _steps_per_frame: int
+var _data: Dictionary = {}   # Vector2i -> ChunkBuild
 var _views: Dictionary = {}  # Vector2i -> ChunkView (complete, in tree)
 var _building: ChunkView = null
 var _started := false
 
 
-func setup(gen: ChunkGenerator, world_cfg: Dictionary, tileset: TileSet) -> void:
-	_gen = gen
-	_tileset = tileset
+func setup(seed_value: int, world_cfg: Dictionary, render_cfg: Dictionary) -> void:
+	_builder = ChunkBuilder.new(seed_value, world_cfg, render_cfg)
+	_mats = WorldMaterials.new(render_cfg)
 	_chunk_size = int(world_cfg["chunk_size_tiles"])
-	_tile_size = int(world_cfg["tile_size_px"])
 	_active_radius = int(world_cfg["active_radius_chunks"])
 	_generate_radius = int(world_cfg["generate_radius_chunks"])
 	_view_unload_radius = int(world_cfg["view_unload_radius_chunks"])
 	_data_unload_radius = int(world_cfg["data_unload_radius_chunks"])
-	_rows_per_frame = int(world_cfg["view_rows_per_frame"])
-	_worker = ChunkWorker.new(gen.seed_value, world_cfg)
+	_steps_per_frame = int(world_cfg["view_steps_per_frame"])
+	_worker = ChunkWorker.new(seed_value, world_cfg, render_cfg)
 
 
 ## Loads the active chunks around a position synchronously (game start).
-func load_immediately(pixel: Vector2) -> void:
-	centre_chunk = WorldCoords.pixel_to_chunk(pixel, _tile_size, _chunk_size)
+func load_immediately(ground: Vector2) -> void:
+	centre_chunk = WorldCoords.ground_to_chunk(ground, _chunk_size)
 	for chunk in WorldCoords.chunks_in_radius(centre_chunk, _active_radius):
 		_build_now(chunk)
 	_started = true
 	_refresh_queue()
 
 
-## Call once per frame with the player position and the visible world rect.
-func update(pixel: Vector2, visible_rect: Rect2) -> void:
+## Call once per frame with the player's ground position and the visible
+## ground rect (X, Z).
+func update(ground: Vector2, visible_rect: Rect2) -> void:
 	_collect_results()
-	var chunk := WorldCoords.pixel_to_chunk(pixel, _tile_size, _chunk_size)
+	var chunk := WorldCoords.ground_to_chunk(ground, _chunk_size)
 	if chunk != centre_chunk or not _started:
 		_started = true
 		centre_chunk = chunk
@@ -67,8 +67,8 @@ func update(pixel: Vector2, visible_rect: Rect2) -> void:
 
 
 func visible_chunks(rect: Rect2) -> Array[Vector2i]:
-	var a := WorldCoords.pixel_to_chunk(rect.position, _tile_size, _chunk_size)
-	var b := WorldCoords.pixel_to_chunk(rect.end, _tile_size, _chunk_size)
+	var a := WorldCoords.ground_to_chunk(rect.position, _chunk_size)
+	var b := WorldCoords.ground_to_chunk(rect.end, _chunk_size)
 	var out: Array[Vector2i] = []
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
@@ -102,7 +102,11 @@ func loaded_tile_at(tile: Vector2i) -> int:
 	if not _data.has(chunk):
 		return -1
 	var local := tile - WorldCoords.chunk_origin_tile(chunk, _chunk_size)
-	return _data[chunk][local.y * _chunk_size + local.x]
+	return _data[chunk].tiles[local.y * _chunk_size + local.x]
+
+
+func view_of(chunk: Vector2i) -> ChunkView:
+	return _views.get(chunk)
 
 
 func _exit_tree() -> void:
@@ -148,7 +152,7 @@ func _advance_building() -> void:
 			if not _views.has(chunk) and _data.has(chunk):
 				_building = _new_view(chunk)
 				break
-	if _building and _building.build_rows(_rows_per_frame):
+	if _building and _building.build_steps(_steps_per_frame):
 		_finish_view(_building)
 		_building = null
 
@@ -157,24 +161,25 @@ func _build_now(chunk: Vector2i) -> void:
 	if _views.has(chunk):
 		return
 	if not _data.has(chunk):
-		_data[chunk] = _gen.generate_chunk(chunk)
+		_data[chunk] = _builder.build(chunk)
 	var view: ChunkView
 	if _building and _building.chunk == chunk:
 		view = _building
 		_building = null
 	else:
 		view = _new_view(chunk)
-	view.build_rows(_chunk_size)
+	view.build_steps(ChunkView.Step.DONE)
 	_finish_view(view)
 
 
 func _new_view(chunk: Vector2i) -> ChunkView:
 	var view := ChunkView.new()
-	view.setup(chunk, _data[chunk], _tileset, _chunk_size, _tile_size)
+	view.setup(_data[chunk], _mats)
+	# In the tree from the start: the collision step needs the 3D world.
+	add_child(view)
 	return view
 
 
 func _finish_view(view: ChunkView) -> void:
-	add_child(view)
 	_views[view.chunk] = view
 	views_built += 1

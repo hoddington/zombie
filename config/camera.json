@@ -1,0 +1,12 @@
+{
+	"pitch_deg": 30.0,
+	"yaw_deg": 45.0,
+	"distance": 60.0,
+	"zoom_levels": [
+		14.0,
+		22.0,
+		32.0
+	],
+	"default_zoom_index": 1,
+	"visible_margin_tiles": 4.0
+}

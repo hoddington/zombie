@@ -1,16 +1,20 @@
 {
-	"tile_size_px": 32,
 	"chunk_size_tiles": 64,
 	"active_radius_chunks": 1,
 	"generate_radius_chunks": 2,
 	"view_unload_radius_chunks": 2,
 	"data_unload_radius_chunks": 3,
-	"view_rows_per_frame": 16,
+	"view_steps_per_frame": 1,
 	"regions": {
 		"cell_size_chunks": 4,
 		"edge_warp_tiles": 90.0,
 		"edge_warp_frequency": 0.004,
-		"weights": { "town": 1.0, "suburb": 3.0, "forest": 3.0, "field": 3.0 }
+		"weights": {
+			"town": 1.0,
+			"suburb": 3.0,
+			"forest": 3.0,
+			"field": 3.0
+		}
 	},
 	"water": {
 		"river_frequency": 0.0018,
@@ -28,11 +32,18 @@
 		"arterial_wobble_tiles": 24.0,
 		"arterial_wobble_frequency": 0.002,
 		"street_width_tiles": 3,
-		"street_spacing_tiles": { "town": 20, "suburb": 28 }
+		"street_spacing_tiles": {
+			"town": 20,
+			"suburb": 28
+		}
 	},
-	"forest": { "tree_chance": 0.18 },
-	"spawn": { "search_radius_cells": 12, "search_radius_tiles": 96 },
-	"tile_variant_shade": 0.05,
+	"forest": {
+		"tree_chance": 0.18
+	},
+	"spawn": {
+		"search_radius_cells": 12,
+		"search_radius_tiles": 96
+	},
 	"colors": {
 		"lawn": "#5a8c3c",
 		"pavement": "#8c8c88",

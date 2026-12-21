@@ -19,9 +19,10 @@ func test_tile_to_chunk_and_back() -> void:
 		assert_between(local.y, 0, 63, "local y of %s" % tile)
 
 
-func test_pixel_to_chunk_negative_pixels() -> void:
-	assert_eq(WorldCoords.pixel_to_chunk(Vector2(-0.5, -0.5), 32, 64), Vector2i(-1, -1))
-	assert_eq(WorldCoords.pixel_to_chunk(Vector2(2047.9, 2048.0), 32, 64), Vector2i(0, 1))
+func test_ground_to_chunk_negative_positions() -> void:
+	assert_eq(WorldCoords.ground_to_chunk(Vector2(-0.01, -0.01), 64), Vector2i(-1, -1))
+	assert_eq(WorldCoords.ground_to_chunk(Vector2(63.99, 64.0), 64), Vector2i(0, 1))
+	assert_eq(WorldCoords.ground_of(Vector3(1, 2, 3)), Vector2(1, 3))
 
 
 func test_chunks_in_radius_sizes_and_order() -> void:

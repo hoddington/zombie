@@ -56,6 +56,28 @@ func region_at(tx: int, ty: int) -> int:
 	return cell_region(cell_at(tx, ty))
 
 
+## Signed distance (in warped tiles) to the nearest border with a cell whose
+## region is on the other side of `wanted`: positive inside. Continuous, so
+## the ground mesh can draw region edges as smooth contours. At integer
+## coordinates its sign matches region_at().
+func region_field(x: float, y: float, wanted: Array) -> float:
+	var wx := x + _warp_x.get_noise_2d(x, y) * _warp_tiles
+	var wy := y + _warp_y.get_noise_2d(x, y) * _warp_tiles
+	var cell := Vector2i(floori(wx / cell_tiles), floori(wy / cell_tiles))
+	var inside := cell_region(cell) in wanted
+	var fx := wx - cell.x * cell_tiles
+	var fy := wy - cell.y * cell_tiles
+	var d := float(cell_tiles)
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			if (dx == 0 and dy == 0) or (cell_region(cell + Vector2i(dx, dy)) in wanted) == inside:
+				continue
+			var ex := 0.0 if dx == 0 else (fx if dx < 0 else cell_tiles - fx)
+			var ey := 0.0 if dy == 0 else (fy if dy < 0 else cell_tiles - fy)
+			d = minf(d, Vector2(ex, ey).length())
+	return d if inside else -d
+
+
 ## Tile at the centre of a cell (unwarped).
 func cell_center_tile(cell: Vector2i) -> Vector2i:
 	@warning_ignore("integer_division")

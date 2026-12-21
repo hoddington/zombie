@@ -52,3 +52,16 @@ func water_at(tx: int, ty: int, region: int) -> bool:
 			and _creek_mask.get_noise_2d(tx, ty) > _creek_mask_threshold:
 		return true
 	return _lake.get_noise_2d(tx, ty) > _lake_threshold / scale
+
+
+## Continuous water field: positive in water. At integer coordinates its
+## sign matches water_at(); in between it lets edges be drawn as contours.
+func water_field(x: float, y: float, region: int) -> float:
+	var scale := _town_factor if region == RegionTypes.TOWN else 1.0
+	if scale <= 0.0:
+		return -1.0
+	var f := (_river_width * scale - absf(_river.get_noise_2d(x, y))) / _river_width
+	var creek := (_creek_width * scale - absf(_creek.get_noise_2d(x, y))) / _creek_width
+	var mask := (_creek_mask.get_noise_2d(x, y) - _creek_mask_threshold) * 10.0
+	f = maxf(f, minf(creek, mask))
+	return maxf(f, (_lake.get_noise_2d(x, y) - _lake_threshold / scale) * 10.0)

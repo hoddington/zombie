@@ -15,7 +15,7 @@ var _elapsed := 0.0
 var _stalls_at_warmup := -1
 var _dir_index := 0
 var _chunks_since_turn := 0
-var _last_pos := Vector2.ZERO
+var _last_pos := Vector2.ZERO  # ground position (X, Z)
 var _still_time := 0.0
 var _turns_when_stuck := 0
 var _done := false
@@ -33,7 +33,7 @@ func _ready() -> void:
 	if bool(_cfg["ghost"]):
 		# Walk through trees and water: this run tests streaming, not collision.
 		_world.player.collision_mask = 0
-	_last_pos = _world.player.position
+	_last_pos = _world.player.ground_position()
 	print("Smoke: seed %d, target %d chunks" % [_world.seed_value, int(_cfg["target_chunks_visited"])])
 
 
@@ -67,8 +67,8 @@ func _track_chunks() -> void:
 
 
 func _steer(delta: float) -> void:
-	var pos: Vector2 = _world.player.position
-	if pos.distance_to(_last_pos) < 1.0:
+	var pos: Vector2 = _world.player.ground_position()
+	if pos.distance_to(_last_pos) < 0.03:
 		_still_time += delta
 		if _still_time > float(_cfg["stuck_seconds"]):
 			_turns_when_stuck += 1
