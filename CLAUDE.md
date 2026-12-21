@@ -1,6 +1,6 @@
 # Zombie World: game design doc (v2)
 
-v2, 2026-12-20 @Alex (v1: 2026-12-15)
+v2.1, 2026-12-21 @Alex (v2: 2026-12-20, v1: 2026-12-15)
 
 > **For Claude Code:** this file is the project's design doc and source of truth. Every decision row has a value. Build only what the current milestone lists. If two parts of this doc contradict each other, or a task needs a decision this doc does not make, ask instead of guessing.
 
@@ -14,7 +14,7 @@ v2, 2026-12-20 @Alex (v1: 2026-12-15)
 
 **Working title:** Zombie World
 
-**Elevator pitch:** A top-down survival game in an endless, procedurally generated small-town region where every house is worth searching, every noise draws zombies, and death is permanent. The player grows stronger by looting items of different classes and by levelling up, which unlocks a skill tree; reaching max level takes about 5 hours, and the goal is to survive as long as possible.
+**Elevator pitch:** An isometric 3D survival game in an endless, procedurally generated small-town region where every house is worth searching, every noise draws zombies, and death is permanent. The player grows stronger by looting items of different classes and by levelling up, which unlocks a skill tree; reaching max level takes about 5 hours, and the goal is to survive as long as possible.
 
 **Reference games:**
 
@@ -41,7 +41,7 @@ v2, 2026-12-20 @Alex (v1: 2026-12-15)
 
 **Time budget:** no fixed dates. The pace is set by the milestone gates, one milestone at a time. *(Deliberately open; set start date, hours per week and a target date here if that changes.)*
 
-**First build:** everything marked "In (now)" below, delivered as milestones M0 to M2. Everything in "Later" is built afterwards, one feature per session, each with its own short plan and gate.
+**First build:** everything marked "In (now)" below, delivered as milestones M0, M0.5, M1 and M2. Everything in "Later" is built afterwards, one feature per session, each with its own short plan and gate.
 
 **Scope list:**
 
@@ -72,7 +72,8 @@ v2, 2026-12-20 @Alex (v1: 2026-12-15)
 | Milestone | Build | Gate |
 | --- | --- | --- |
 | M0 Foundation | Godot project, git, tests, headless smoke run; player walks an endless chunked world with regions, water and roads; debug overview of 20×20 chunks from a seed | 5 minutes of walking without hitches; same seed gives the same world |
-| M1 Buildings | Templates placed on plots; enterable single-storey interiors; doors and containers that open and close (containers are empty until Looting); per-chunk change diffs kept in memory | Change something, walk away until the chunk unloads, return, and it is still changed |
+| M0.5 Isometric 3D | The world drawn in 3D by an orthographic camera at 30° down and 45° diagonal; ground mesh per chunk built off the main thread; blended ground and smooth water, road and pavement edges; trees and scatter; 3D player with screen-relative movement, mouse aim and fixed zoom levels; anything between camera and player fades; sun, shadows, vignette. Generator, seeds and streaming unchanged | 5 minutes of walking on seed 42 without hitches (`stalls 0`); no chunk edge visible; smooth edges; the player is never hidden; 60 fps with 3×3 chunks drawn; same seed gives the same world |
+| M1 Buildings | Templates placed on plots; enterable single-storey interiors in 3D, with walls between camera and player cut away; doors and containers that open and close (containers are empty until Looting); per-chunk change diffs kept in memory | Change something, walk away until the chunk unloads, return, and it is still changed |
 | M2 Threat | Zombies with sight and hearing; noise events from every action; melee combat; basic player health; at zero health the run ends and a new character starts in the same world | 10 tense minutes; 150 active zombies at 60 fps |
 | Later | Each "Later" feature in its own session, in an order Alex picks | Defined per feature when it starts |
 
@@ -98,7 +99,7 @@ v2, 2026-12-20 @Alex (v1: 2026-12-15)
 
 | Decision | Options | Suggested default | Your choice |
 | --- | --- | --- | --- |
-| Movement | 8-direction / free analog / click-to-move | 8-direction keyboard, mouse to aim | 8-direction keyboard, mouse to aim |
+| Movement | 8-direction / free analog / click-to-move | 8-direction keyboard, mouse to aim | 8-direction keyboard relative to the screen (W moves up the screen), mouse to aim; mouse wheel steps through fixed zoom levels |
 | Time | Real-time / real-time with pause / turn-based | Real-time, pause on menus | Real-time, pause on menus |
 | Day length | Fixed minutes per in-game day | 20 real minutes per day | 20 real minutes per day (applies once Day and night is built) |
 | Death | Permadeath / respawn at base / checkpoint | Permadeath, new character in the same world | Permadeath, new character in the same world |
@@ -158,11 +159,11 @@ The world is generated in chunks around the player from one seed; only the playe
 | --- | --- | --- | --- | --- |
 | Engine | Godot 4 / Unity / Bevy / Phaser / MonoGame | Godot 4, latest stable, version pinned | Text-based scenes and scripts; free; strong 2D tilemaps and noise | Godot 4.8 stable (latest at M0), pinned in `GODOT_VERSION` |
 | Language | GDScript / C# | GDScript | Most examples and docs; no build step | GDScript |
-| Perspective | Top-down / isometric / 3D fixed camera | Top-down first; isometric later | Isometric adds draw-order and art problems | Top-down |
-| Tile size | 16 / 32 / 64 px | 32 px | Decides usable asset packs | 32 px |
-| Rendering | TileMapLayer / custom drawing | TileMapLayer per chunk | Built-in, fast, fits chunk loading | TileMapLayer per chunk |
+| Perspective | Top-down / isometric / 3D fixed camera | Top-down first; isometric later | Isometric adds draw-order and art problems | 3D with an orthographic camera at 30° down, 45° diagonal (isometric look, as in Project Zomboid) |
+| Tile size | 16 / 32 / 64 px | 32 px | Decides usable asset packs | 1 tile = 1 world unit (about 1 m) in 3D |
+| Rendering | TileMapLayer / custom drawing | TileMapLayer per chunk | Built-in, fast, fits chunk loading | 3D mesh per chunk (ground) plus multimeshes for props, Forward+ renderer |
 | Target platform | Windows / macOS / Linux / web | Your desktop OS only | One machine to develop, test and play | macOS native, Apple Silicon (MacBook Pro M3 Pro, 32 GB); Windows and web as later exports |
-| Resolution and scaling | Fixed pixel-art resolution / free scaling | 640×360 base, integer scaling | Keeps pixel art sharp | 640×360 base, integer scaling |
+| Resolution and scaling | Fixed pixel-art resolution / free scaling | 640×360 base, integer scaling | Keeps pixel art sharp | Native resolution; a pixelated low-res mode stays optional for later |
 | Input | Keyboard + mouse / controller | Keyboard + mouse, all keys in the input map | Rebinding comes free later | Keyboard + mouse, all keys in the input map |
 | Save format | JSON / Godot resources / binary | JSON per chunk diff + one world file | Human-readable for debugging | JSON per chunk diff + one world file |
 | Content data | Hard-coded / JSON / Godot resources | JSON for items, loot tables, templates | Balance without code changes | JSON |
@@ -175,11 +176,11 @@ The world is generated in chunks around the player from one seed; only the playe
 
 | Decision | Options | Suggested default | Your choice |
 | --- | --- | --- | --- |
-| Art style | Pixel art / flat vector / low-poly 3D | Pixel art at 32 px tiles | Pixel art at 32 px tiles |
-| Asset source | Free packs / purchased / commissioned / own | Free CC0 pack for the first milestones | Free CC0 pack for the first milestones |
-| Placeholders | Coloured shapes / assets from day one | Coloured shapes until the gameplay gate passes | Coloured shapes until M2's gate passes |
+| Art style | Pixel art / flat vector / low-poly 3D | Pixel art at 32 px tiles | Low-poly 3D |
+| Asset source | Free packs / purchased / commissioned / own | Free CC0 pack for the first milestones | Free CC0 low-poly 3D pack, picked when art starts |
+| Placeholders | Coloured shapes / assets from day one | Coloured shapes until the gameplay gate passes | Flat-coloured low-poly shapes until M2's gate passes, except trees: sprite trees (crossed planes) from "Tree Sprites" by klamtii, already in |
 | Licence tracking | None / CREDITS file | CREDITS.md listing every asset, source and licence | CREDITS.md |
-| Lighting | None / day-night tint / dynamic light and vision cone | Day-night tint first; vision cone later | None in the first build; day-night tint with Day and night |
+| Lighting | None / day-night tint / dynamic light and vision cone | Day-night tint first; vision cone later | One sun with soft shadows and a vignette from M0.5; day-night tint with Day and night |
 | HUD | Minimal stats / full survival panel | Health, hunger, noise indicator, time of day | Health and noise indicator now; hunger and time of day with their features |
 | Inventory UI | List / grid | List matching the weight-based inventory | List (with Looting) |
 | Font | Engine default / pixel font | One free pixel font, noted in CREDITS.md | One free pixel font, noted in CREDITS.md |
@@ -214,6 +215,9 @@ The world is generated in chunks around the player from one seed; only the playe
 
 | Date | Decision | Why | Replaces |
 | --- | --- | --- | --- |
+| 2026-12-21 | M0.5 gate passed on the M3 Pro; trees are sprites ("Tree Sprites" by klamtii, two crossed planes per tree, species and views mixed at random); forest tree chance 18% → 14.4% | Low-poly trees looked sterile; dense forest was hard to move through under pressure | Low-poly placeholder trees until M2's gate; 18% tree chance |
+| 2026-12-21 | New milestone M0.5 Isometric 3D before M1: 3D world, orthographic camera at 30° down and 45° diagonal (look-test angle A), low-poly art, native resolution, sun and shadows | Alex wants the Project Zomboid look; cheapest before M1 builds buildings | Top-down 2D, TileMapLayer, 32 px pixel art, 640×360 base, no lighting |
+| 2026-12-21 | Movement relative to the screen (W moves up the screen); mouse wheel steps through fixed zoom levels | Alex's choice, as in Project Zomboid | W = world north, fixed zoom |
 | 2026-12-20 | Roads (layer 2: arterial network and town/suburb streets) built in M0; plots follow in M1 | M1 plots attach to roads | Roads unassigned to a milestone |
 | 2026-12-20 | GitHub repo stays public | Alex's choice | Private repo |
 | 2026-12-20 | Engine pinned to Godot 4.8 stable; GUT 9.7.1 vendored in `addons/gut` | Latest stable at M0 | "Latest stable at M0" |

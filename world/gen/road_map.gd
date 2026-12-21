@@ -67,3 +67,25 @@ func is_street(tx: int, ty: int, region: int) -> bool:
 
 func road_at(tx: int, ty: int, region: int) -> bool:
 	return is_street(tx, ty, region) or is_arterial(tx, ty)
+
+
+## Continuous road field: positive on a road, in tiles from the road edge.
+## Uses the unrounded arterial centre line, so winding roads have smooth
+## edges when drawn. Close to road_at() at integer coordinates.
+func road_field(x: float, y: float, region: int) -> float:
+	var w := float(_arterial_width)
+	@warning_ignore("integer_division")
+	var offset := -float(_arterial_width / 2) + (w - 1.0) * 0.5
+	var column := floori(x / _cell_tiles)
+	var cx := column * _cell_tiles + _cell_tiles * 0.5 + _wobble.get_noise_2d(column * 1009.0, y) * _wobble_tiles
+	var f := w * 0.5 - absf(x - (cx + offset))
+	var row := floori(y / _cell_tiles)
+	var cy := row * _cell_tiles + _cell_tiles * 0.5 + _wobble.get_noise_2d(x, row * 1013.0 + 500000.0) * _wobble_tiles
+	f = maxf(f, w * 0.5 - absf(y - (cy + offset)))
+	var sw := float(_street_width)
+	if _street_spacing.has(region):
+		var s := float(_street_spacing[region])
+		for v in [x, y]:
+			var centre: float = roundf((v - (sw - 1.0) * 0.5) / s) * s + (sw - 1.0) * 0.5
+			f = maxf(f, sw * 0.5 - absf(v - centre))
+	return f

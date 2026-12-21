@@ -1,19 +1,19 @@
 class_name ChunkWorker
 extends RefCounted
-## Generates chunk data on a background thread with its own generator.
-## The main thread queues chunk coordinates and collects finished data.
+## Builds chunks (tiles, ground mesh, props) on a background thread with its
+## own builder. The main thread queues chunk coordinates and collects builds.
 
-var _gen: ChunkGenerator
+var _builder: ChunkBuilder
 var _thread := Thread.new()
 var _mutex := Mutex.new()
 var _semaphore := Semaphore.new()
 var _queue: Array[Vector2i] = []
-var _results: Dictionary = {}  # Vector2i -> PackedByteArray
+var _results: Dictionary = {}  # Vector2i -> ChunkBuild
 var _exit := false
 
 
-func _init(seed_value: int, world_cfg: Dictionary) -> void:
-	_gen = ChunkGenerator.new(seed_value, world_cfg)
+func _init(seed_value: int, world_cfg: Dictionary, render_cfg: Dictionary) -> void:
+	_builder = ChunkBuilder.new(seed_value, world_cfg, render_cfg)
 	_thread.start(_run)
 
 
@@ -25,7 +25,7 @@ func set_queue(chunks: Array[Vector2i]) -> void:
 	_semaphore.post()
 
 
-## Returns and forgets all finished chunks.
+## Returns and forgets all finished builds.
 func take_results() -> Dictionary:
 	_mutex.lock()
 	var out := _results
@@ -56,7 +56,7 @@ func _run() -> void:
 				break
 			var chunk: Vector2i = _queue.pop_front()
 			_mutex.unlock()
-			var data := _gen.generate_chunk(chunk)
+			var build := _builder.build(chunk)
 			_mutex.lock()
-			_results[chunk] = data
+			_results[chunk] = build
 			_mutex.unlock()

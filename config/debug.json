@@ -5,6 +5,8 @@
 	"overview_player_color": "#ff3030",
 	"overview_grid_color": "#00000040",
 	"warmup_frames": 30,
-	"hud_font_size": 8,
-	"chunk_generation_budget_ms": 50.0
+	"hud_font_size": 14,
+	"chunk_generation_budget_ms": 50.0,
+	"screenshot_settle_frames": 20,
+	"screenshot_walk_seconds": 4.0
 }
