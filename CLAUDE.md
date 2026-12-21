@@ -178,7 +178,7 @@ The world is generated in chunks around the player from one seed; only the playe
 | --- | --- | --- | --- |
 | Art style | Pixel art / flat vector / low-poly 3D | Pixel art at 32 px tiles | Low-poly 3D |
 | Asset source | Free packs / purchased / commissioned / own | Free CC0 pack for the first milestones | Free CC0 low-poly 3D pack, picked when art starts |
-| Placeholders | Coloured shapes / assets from day one | Coloured shapes until the gameplay gate passes | Flat-coloured low-poly shapes until M2's gate passes |
+| Placeholders | Coloured shapes / assets from day one | Coloured shapes until the gameplay gate passes | Flat-coloured low-poly shapes until M2's gate passes, except trees: sprite trees (crossed planes) from "Tree Sprites" by klamtii, already in |
 | Licence tracking | None / CREDITS file | CREDITS.md listing every asset, source and licence | CREDITS.md |
 | Lighting | None / day-night tint / dynamic light and vision cone | Day-night tint first; vision cone later | One sun with soft shadows and a vignette from M0.5; day-night tint with Day and night |
 | HUD | Minimal stats / full survival panel | Health, hunger, noise indicator, time of day | Health and noise indicator now; hunger and time of day with their features |
@@ -215,6 +215,7 @@ The world is generated in chunks around the player from one seed; only the playe
 
 | Date | Decision | Why | Replaces |
 | --- | --- | --- | --- |
+| 2026-12-21 | M0.5 gate passed on the M3 Pro; trees are sprites ("Tree Sprites" by klamtii, two crossed planes per tree, species and views mixed at random); forest tree chance 18% → 14.4% | Low-poly trees looked sterile; dense forest was hard to move through under pressure | Low-poly placeholder trees until M2's gate; 18% tree chance |
 | 2026-12-21 | New milestone M0.5 Isometric 3D before M1: 3D world, orthographic camera at 30° down and 45° diagonal (look-test angle A), low-poly art, native resolution, sun and shadows | Alex wants the Project Zomboid look; cheapest before M1 builds buildings | Top-down 2D, TileMapLayer, 32 px pixel art, 640×360 base, no lighting |
 | 2026-12-21 | Movement relative to the screen (W moves up the screen); mouse wheel steps through fixed zoom levels | Alex's choice, as in Project Zomboid | W = world north, fixed zoom |
 | 2026-12-20 | Roads (layer 2: arterial network and town/suburb streets) built in M0; plots follow in M1 | M1 plots attach to roads | Roads unassigned to a milestone |

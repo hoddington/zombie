@@ -52,7 +52,6 @@ Trees between the camera and you dissolve in a circle around you, so you are nev
 scripts/test.sh                 # GUT unit tests, headless
 scripts/smoke.sh                # headless smoke run: walks 40 chunks, fails on stalls or errors
 scripts/overview.sh 42 out.png  # writes the 20×20-chunk overview of seed 42 as a PNG
-scripts/look_test.sh out_dir    # M0.5 look test: stills of several camera angles (opens a window)
 ```
 
 Screenshots of the real game, one per zoom level (opens a window for a few seconds):
@@ -71,7 +70,7 @@ GitHub Actions starts the game from a fresh clone and runs the tests and the smo
 | `world/` | Chunk builds (worker thread), chunk streaming, chunk views, camera rig, world root |
 | `player/` | Player movement and aim |
 | `debug/` | Debug line, F3 overview, headless overview export, screenshots |
-| `lookdev/` | M0.5 look test (camera angle stills); removed once M0.5 passes |
+| `assets/` | Tree sprites and their atlas (`tools/make_tree_atlas.py` rebuilds it) |
 | `tests/unit/`, `tests/smoke/` | GUT tests, smoke run |
 
 ### How the world is made

@@ -10,4 +10,3 @@ export_credentials.cfg
 /out/
 *.tmp
 .DS_Store
-look_test_out/
