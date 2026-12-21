@@ -10,6 +10,7 @@ var ground: Array
 var walls: PackedVector3Array
 var trunks: PackedFloat32Array
 var canopies: PackedFloat32Array
+var sprites: PackedFloat32Array
 var bushes: PackedFloat32Array
 var grass: PackedFloat32Array
 var tree_points: PackedVector2Array
@@ -22,7 +23,7 @@ func fingerprint() -> String:
 	for part: PackedByteArray in [tiles,
 			PackedVector3Array(ground[Mesh.ARRAY_VERTEX]).to_byte_array(),
 			PackedColorArray(ground[Mesh.ARRAY_COLOR]).to_byte_array(),
-			canopies.to_byte_array(), grass.to_byte_array()]:
+			canopies.to_byte_array(), sprites.to_byte_array(), grass.to_byte_array()]:
 		if not part.is_empty():
 			ctx.update(part)
 	return ctx.finish().hex_encode()

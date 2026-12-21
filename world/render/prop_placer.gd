@@ -9,11 +9,15 @@ extends RefCounted
 const SALT_SCATTER := 311
 const SALT_JITTER := 312
 const SALT_ROT := 313
+const SALT_SPECIES := 314
+const SALT_PAIR := 315
+const SALT_FLIP := 316
 
 var _seed: int
 var _trees: Dictionary
 var _bush_chance: Dictionary
 var _grass_chance: Dictionary
+var _atlas: TreeAtlas = null  # null = low-poly shape trees
 
 
 func _init(seed_value: int, render_cfg: Dictionary) -> void:
@@ -21,14 +25,17 @@ func _init(seed_value: int, render_cfg: Dictionary) -> void:
 	_trees = render_cfg["trees"]
 	_bush_chance = render_cfg["scatter"]["bush_chance"]
 	_grass_chance = render_cfg["scatter"]["grass_chance"]
+	if str(_trees["style"]) == "sprites":
+		_atlas = TreeAtlas.new(str(_trees["sprite_atlas"]))
 
 
-## Returns {"trunks", "canopies", "bushes", "grass": PackedFloat32Array,
+## Returns {"trunks", "canopies", "sprites", "bushes", "grass": PackedFloat32Array,
 ## "tree_points": PackedVector2Array}. `tiles` is the chunk's own data.
 func place(tiles: PackedByteArray, chunk: Vector2i, chunk_size: int) -> Dictionary:
 	var origin := WorldCoords.chunk_origin_tile(chunk, chunk_size)
 	var trunks := PackedFloat32Array()
 	var canopies := PackedFloat32Array()
+	var sprites := PackedFloat32Array()
 	var bushes := PackedFloat32Array()
 	var grass := PackedFloat32Array()
 	var points := PackedVector2Array()
@@ -46,6 +53,10 @@ func place(tiles: PackedByteArray, chunk: Vector2i, chunk_size: int) -> Dictiona
 			var j := DetHash.unit(_seed, tx, ty, SALT_JITTER)
 			var rot := DetHash.unit(_seed, tx, ty, SALT_ROT) * TAU
 			var p := Vector2(tx + 0.5 + (j - 0.5) * jitter, ty + 0.5 + (0.5 - j) * jitter)
+			if t == TileTypes.TREE and _atlas:
+				_append_sprite(sprites, p, rot, j, tx, ty)
+				points.append(p)
+				continue
 			if t == TileTypes.TREE:
 				var h := lerpf(h_min, h_max, j)
 				var s := h / 3.0
@@ -64,7 +75,22 @@ func place(tiles: PackedByteArray, chunk: Vector2i, chunk_size: int) -> Dictiona
 				_append(bushes, p, rot, 0.8 + j * 0.4, 0.8 + j * 0.4, 0.2)
 			elif r < bush + float(_grass_chance[type_name]):
 				_append(grass, p, rot, 0.8 + j * 0.5, 0.8 + j * 0.5, 0.17)
-	return {"trunks": trunks, "canopies": canopies, "bushes": bushes, "grass": grass, "tree_points": points}
+	return {"trunks": trunks, "canopies": canopies, "sprites": sprites, "bushes": bushes, "grass": grass, "tree_points": points}
+
+
+## A sprite tree: species and view pair picked at random per tree, so the
+## forest mixes all of them. Buffer per instance: transform, colour
+## (brightness), custom (cell A, cell B, mirror flag, trunk base).
+func _append_sprite(buf: PackedFloat32Array, p: Vector2, rot: float, j: float, tx: int, ty: int) -> void:
+	var h := lerpf(float(_trees["sprite_height_min"]), float(_trees["sprite_height_max"]),
+			DetHash.unit(_seed, tx, ty, SALT_PAIR + 10))
+	var species := DetHash.mix(_seed, tx, ty, SALT_SPECIES) % _atlas.species_count
+	var pair := DetHash.mix(_seed, tx, ty, SALT_PAIR) % _atlas.view_count()
+	var cells := _atlas.cross_cells(species, pair)
+	_append(buf, p, rot, h, h, 0.0)
+	var shade := 1.0 + (j - 0.5) * float(_trees["sprite_shade_variation"]) * 2.0
+	var flip := 1.0 if DetHash.unit(_seed, tx, ty, SALT_FLIP) < 0.5 else 0.0
+	buf.append_array(PackedFloat32Array([shade, shade, shade, 1.0, cells[0], cells[1], flip, cells[2]]))
 
 
 ## One instance transform: rotation about Y, scale (s, sy, s), at (p.x, y, p.y).

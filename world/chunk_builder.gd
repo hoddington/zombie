@@ -29,6 +29,7 @@ func build(chunk: Vector2i) -> ChunkBuild:
 	var props := _props.place(b.tiles, chunk, gen.chunk_size)
 	b.trunks = props["trunks"]
 	b.canopies = props["canopies"]
+	b.sprites = props["sprites"]
 	b.bushes = props["bushes"]
 	b.grass = props["grass"]
 	b.tree_points = props["tree_points"]

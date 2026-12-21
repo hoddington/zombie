@@ -47,6 +47,7 @@ func _run_step(step: int) -> void:
 		Step.TREES:
 			_add_multimesh("Trunks", _mats.trunk_mesh, build_data.trunks, false)
 			_add_multimesh("Canopies", _mats.canopy_mesh, build_data.canopies, true)
+			_add_multimesh("SpriteTrees", _mats.sprite_tree_mesh, build_data.sprites, true, true)
 		Step.SCATTER:
 			_add_multimesh("Bushes", _mats.bush_mesh, build_data.bushes, false)
 			_add_multimesh("Grass", _mats.grass_mesh, build_data.grass, false)
@@ -54,8 +55,9 @@ func _run_step(step: int) -> void:
 			_add_collision()
 
 
-func _add_multimesh(node_name: String, mesh: Mesh, buffer: PackedFloat32Array, colors: bool) -> void:
-	var stride := 16 if colors else 12
+func _add_multimesh(node_name: String, mesh: Mesh, buffer: PackedFloat32Array,
+		colors: bool, custom := false) -> void:
+	var stride := 12 + (4 if colors else 0) + (4 if custom else 0)
 	@warning_ignore("integer_division")
 	var count := buffer.size() / stride
 	if count == 0:
@@ -63,6 +65,7 @@ func _add_multimesh(node_name: String, mesh: Mesh, buffer: PackedFloat32Array, c
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = colors
+	mm.use_custom_data = custom
 	mm.mesh = mesh
 	mm.instance_count = count
 	mm.buffer = buffer

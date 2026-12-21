@@ -109,6 +109,49 @@ func test_water_has_walls_and_trees_have_points() -> void:
 		walls += build.walls.size()
 		trees += build.tree_points.size()
 		@warning_ignore("integer_division")
-		assert_eq(build.canopies.size() / 16, build.tree_points.size(), "one canopy per tree")
+		var drawn := build.canopies.size() / 16 + build.sprites.size() / 20
+		assert_eq(drawn, build.tree_points.size(), "one drawn tree per tree")
 	assert_gt(walls, 0, "water edges become collision walls")
 	assert_gt(trees, 0, "forests have trees")
+
+
+func test_sprite_trees_mix_species_and_views() -> void:
+	var cfg := GameConfig.section("render").duplicate(true)
+	cfg["trees"]["style"] = "sprites"
+	var placer := PropPlacer.new(42, cfg)
+	var gen := ChunkGenerator.new(42, GameConfig.section("world"))
+	var atlas := TreeAtlas.new(str(cfg["trees"]["sprite_atlas"]))
+	var seen := {}
+	for chunk in [Vector2i(-1, 2), Vector2i(-2, 2), Vector2i(-1, 3)]:
+		var props := placer.place(gen.generate_chunk(chunk), chunk, gen.chunk_size)
+		var buf: PackedFloat32Array = props["sprites"]
+		@warning_ignore("integer_division")
+		for i in range(buf.size() / 20):
+			var a := int(buf[i * 20 + 16])
+			var b := int(buf[i * 20 + 17])
+			assert_ne(a, b, "two different views per tree")
+			assert_between(a, 0, atlas.cols * atlas.rows - 1)
+			seen[a] = true
+	assert_gt(seen.size(), atlas.species_count * 2, "most species and views appear")
+
+
+func test_atlas_covers_every_species_and_view() -> void:
+	var atlas := TreeAtlas.new(str(GameConfig.section("render")["trees"]["sprite_atlas"]))
+	assert_eq(atlas.species_count, 10)
+	assert_eq(atlas.view_count(), 3)
+	for s in range(atlas.species_count):
+		for p in range(atlas.view_count()):
+			var c := atlas.cross_cells(s, p)
+			assert_between(float(c[2]), 0.8, 1.0, "trunk base near the cell bottom")
+
+
+func test_shape_trees_still_work() -> void:
+	var cfg := GameConfig.section("render").duplicate(true)
+	cfg["trees"]["style"] = "shapes"
+	var placer := PropPlacer.new(42, cfg)
+	var gen := ChunkGenerator.new(42, GameConfig.section("world"))
+	var props := placer.place(gen.generate_chunk(Vector2i(-1, 2)), Vector2i(-1, 2), gen.chunk_size)
+	assert_eq((props["sprites"] as PackedFloat32Array).size(), 0)
+	@warning_ignore("integer_division")
+	assert_eq((props["canopies"] as PackedFloat32Array).size() / 16, (props["tree_points"] as PackedVector2Array).size())
+	assert_gt((props["tree_points"] as PackedVector2Array).size(), 0)

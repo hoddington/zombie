@@ -4,6 +4,7 @@ extends RefCounted
 ## Created once per world from config/render.json.
 
 const OCCLUDER_SHADER := preload("res://world/render/occluder.gdshader")
+const TREE_SPRITE_SHADER := preload("res://world/render/tree_sprite.gdshader")
 
 var ground: StandardMaterial3D
 var trunk_mesh: CylinderMesh
@@ -11,6 +12,8 @@ var canopy_mesh: SphereMesh
 var bush_mesh: SphereMesh
 var grass_mesh: CylinderMesh
 var tree_shape: CylinderShape3D
+## Two crossed unit planes for sprite trees (null when trees are shapes).
+var sprite_tree_mesh: ArrayMesh = null
 
 
 func _init(render_cfg: Dictionary) -> void:
@@ -34,6 +37,8 @@ func _init(render_cfg: Dictionary) -> void:
 	canopy_mesh.radial_segments = 7
 	canopy_mesh.rings = 4
 	canopy_mesh.material = occluder(Color(str(trees["canopy_color"])))
+	if str(trees["style"]) == "sprites":
+		sprite_tree_mesh = _cross_planes(TreeAtlas.new(str(trees["sprite_atlas"])))
 	tree_shape = CylinderShape3D.new()
 	tree_shape.radius = float(trees["collision_radius"])
 	tree_shape.height = float(render_cfg["collision"]["wall_top"]) * 2.0
@@ -52,6 +57,39 @@ func _init(render_cfg: Dictionary) -> void:
 	grass_mesh.radial_segments = 4
 	grass_mesh.rings = 1
 	grass_mesh.material = plain(Color(str(scatter["grass_color"])))
+
+
+## Plane A spans X, plane B spans Z; both 1 wide, 1 high, standing on y = 0.
+## UV2.x tells the shader which plane a vertex belongs to.
+static func _cross_planes(atlas: TreeAtlas) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	var normals := PackedVector3Array()
+	for plane in range(2):
+		var axis := Vector3(1, 0, 0) if plane == 0 else Vector3(0, 0, 1)
+		var corners := [-0.5 * axis + Vector3.UP, 0.5 * axis + Vector3.UP, 0.5 * axis, -0.5 * axis]
+		var corner_uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for i in [0, 1, 2, 0, 2, 3]:
+			verts.append(corners[i])
+			uvs.append(corner_uv[i])
+			uv2s.append(Vector2(plane, 0))
+			normals.append(Vector3.UP)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var m := ShaderMaterial.new()
+	m.shader = TREE_SPRITE_SHADER
+	m.set_shader_parameter("atlas", load(atlas.texture_path))
+	m.set_shader_parameter("cols", float(atlas.cols))
+	m.set_shader_parameter("rows", float(atlas.rows))
+	mesh.surface_set_material(0, m)
+	return mesh
 
 
 static func plain(color: Color) -> StandardMaterial3D:

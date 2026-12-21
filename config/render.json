@@ -19,7 +19,12 @@
 		"canopy_height_max": 3.6,
 		"trunk_color": "#4b3621",
 		"canopy_color": "#2c4f22",
-		"jitter_tiles": 0.4
+		"jitter_tiles": 0.4,
+		"style": "sprites",
+		"sprite_atlas": "res://assets/trees/tree_atlas",
+		"sprite_height_min": 3.6,
+		"sprite_height_max": 5.2,
+		"sprite_shade_variation": 0.15
 	},
 	"scatter": {
 		"bush_chance": {
